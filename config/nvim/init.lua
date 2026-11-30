@@ -98,17 +98,6 @@ local autocmd = vim.api.nvim_create_autocmd
 -- Treat .hapi as C++
 vim.filetype.add({ extension = { hapi = "cpp" } })
 
--- MUMPS
--- ponytail: .m always wins as mumps, so MATLAB/Objective-C .m files lose
--- highlighting; scope by path or content if those are ever actually opened.
-vim.filetype.add({ extension = { m = "mumps" } })
-autocmd("FileType", {
-  pattern = "mumps",
-  callback = function()
-    vim.opt_local.commentstring = "; %s"
-  end,
-})
-
 -- Plain text / git commits
 autocmd("FileType", {
   pattern = { "text", "gitcommit" },
@@ -263,18 +252,28 @@ require("lazy").setup({
       })
       vim.lsp.enable("ruby_lsp")
 
-      -- Format on save
-      vim.api.nvim_create_autocmd("BufWritePre", {
-        pattern = { "*.go" },
-        callback = function() vim.lsp.buf.format({ async = false }) end,
+      -- Elixir
+      vim.lsp.config("elixirls", {
+        on_attach = function(_, bufnr)
+          local opts = { buffer = bufnr }
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+          vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+          vim.keymap.set("n", "<leader>i", vim.lsp.buf.hover, opts)
+          vim.keymap.set("n", "<leader>e", vim.lsp.buf.rename, opts)
+          vim.keymap.set("n", "<leader>m", vim.lsp.buf.implementation, opts)
+        end,
       })
+      vim.lsp.enable("elixirls")
+
+      -- Format on save, only where a server is attached: a repo without the
+      -- language's LSP on PATH would otherwise warn on every write
       vim.api.nvim_create_autocmd("BufWritePre", {
-        pattern = { "*.c", "*.cc", "*.cpp", "*.h", "*.hpp" },
-        callback = function() vim.lsp.buf.format({ async = false }) end,
-      })
-      vim.api.nvim_create_autocmd("BufWritePre", {
-        pattern = { "*.ex", "*.exs", "*.heex" },
-        callback = function() vim.lsp.buf.format({ async = false }) end,
+        pattern = { "*.go", "*.c", "*.cc", "*.cpp", "*.h", "*.hpp", "*.ex", "*.exs", "*.heex" },
+        callback = function(args)
+          if #vim.lsp.get_clients({ bufnr = args.buf, method = "textDocument/formatting" }) > 0 then
+            vim.lsp.buf.format({ bufnr = args.buf, async = false })
+          end
+        end,
       })
     end,
   },
@@ -418,30 +417,8 @@ require("lazy").setup({
   -- CUE filetype
   { "jjo/vim-cue" },
 
-  -- Elixir (LSP + better indent via elixir-tools)
-  {
-    "elixir-tools/elixir-tools.nvim",
-    version = "*",
-    event = { "BufReadPre", "BufNewFile" },
-    dependencies = { "nvim-lua/plenary.nvim" },
-    config = function()
-      require("elixir").setup({
-        nextls = { enable = false },
-        elixirls = {
-          enable = true,
-          cmd = { "elixir-ls" },
-          on_attach = function(_, bufnr)
-            local opts = { buffer = bufnr }
-            vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
-            vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
-            vim.keymap.set("n", "<leader>i", vim.lsp.buf.hover, opts)
-            vim.keymap.set("n", "<leader>e", vim.lsp.buf.rename, opts)
-            vim.keymap.set("n", "<leader>m", vim.lsp.buf.implementation, opts)
-          end,
-        },
-      })
-    end,
-  },
+  -- MUMPS: .m files, highlighting, ; comments
+  { "ledhed2222/vim-mumps" },
 
 }, {
   -- lazy.nvim options
