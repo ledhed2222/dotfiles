@@ -7,8 +7,6 @@
 [color]
   ui = auto
   interactive = auto
-[branch "master"]
-  remote = origin
 [fetch]
   prune = true
 [merge]

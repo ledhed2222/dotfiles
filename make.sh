@@ -149,15 +149,13 @@ for entry in "$dir"/claude/skills/*/; do
 	ln -sfn "$dir/claude/skills/$name" "$target"
 done
 
-# Directories the shell config only ever reads. zshrc exports these as common
-# locations, and adds $GOPATH/bin to PATH *only when GOPATH exists* -- so on a
-# machine where it doesn't, a `go install` lands somewhere not on PATH and the
-# binary looks like it failed to build. The paths are read out of zshrc rather
-# than repeated here: they are plain assignments that bash evaluates the same
-# way zsh does, so this can't drift from the values the shell actually uses.
-eval "$(grep -E '^export (DEVHOME|WORKHOME|GOPATH)=' "$dir/zshrc")"
+# Directories the shell config only ever reads, which zshrc exports as common
+# locations. The paths are read out of zshrc rather than repeated here: they
+# are plain assignments that bash evaluates the same way zsh does, so this
+# can't drift from the values the shell actually uses.
+eval "$(grep -E '^export (DEVHOME|WORKHOME)=' "$dir/zshrc")"
 eval "$(grep -E '^export WORKTREE_HOME=' "$dir/zsh/worktree.zsh")"
-for d in "$DEVHOME" "$WORKHOME" "$GOPATH" "$WORKTREE_HOME"; do
+for d in "$DEVHOME" "$WORKHOME" "$WORKTREE_HOME"; do
 	if [ -z "$d" ] || [ -d "$d" ]; then
 		continue
 	fi
@@ -185,27 +183,6 @@ if command -v mise >/dev/null; then
 	mise install --yes
 else
 	echo "No mise on PATH -- skipping config/mise/config.toml"
-fi
-
-# Retired by mise: the per-language managers. Their formulae go once mise is
-# here to take over; their state dirs go only when they hold no versions --
-# anything installed there needs porting to config/mise/config.toml first.
-if command -v mise >/dev/null; then
-	for manager in jenv nodenv pyenv rbenv; do
-		if command -v brew >/dev/null && brew list --formula "$manager" >/dev/null 2>&1; then
-			echo "Uninstalling $manager (replaced by mise)"
-			brew uninstall "$manager"
-		fi
-		state=~/.$manager
-		[ -d "$state" ] || continue
-		versions=$(ls -A "$state/versions" 2>/dev/null)
-		if [ -z "$versions" ]; then
-			echo "Removing $state (no versions installed)"
-			rm -rf "$state"
-		else
-			echo "WARNING: $state still has versions: $(echo $versions) -- add what you need via mise use -g, then rm -rf $state"
-		fi
-	done
 fi
 
 if command -v claude >/dev/null; then

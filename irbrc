@@ -1,16 +1,3 @@
-# Enable autocompletion
-require 'irb/completion'
-
-# We always want PP in irb
-require 'pp'
-
-# Auto-indent mode
-IRB.conf[:AUTO_INDENT] = true
-
-# Save history to ~/.irb-history
-IRB.conf[:SAVE_HISTORY] = 1000
-IRB.conf[:HISTORY_FILE] = "#{ENV['HOME']}/.irb_history"
-
 if defined?(Rails)
   IRB.conf[:PROMPT][:RAILS] = {
     PROMPT_I: "#{Rails.env}> ",

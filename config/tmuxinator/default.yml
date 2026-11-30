@@ -10,7 +10,11 @@
 
 name: <%= ENV['PROJECT_NAME'] || File.basename(Dir.pwd) %>
 root: <%= ENV['PROJECT_ROOT'] || Dir.pwd %>
-on_project_first_start: test ! -f mise.toml || mise run setup
+# Installs the repo's mise tools, then runs its `setup` task only if it has one:
+# `mise run setup` alone exits 1 wherever the task isn't defined.
+on_project_first_start: >-
+  test ! -f mise.toml || { mise install --yes &&
+  { ! mise tasks info setup >/dev/null 2>&1 || mise run setup; }; }
 
 windows:
   - ai: claude
