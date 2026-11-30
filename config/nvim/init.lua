@@ -84,11 +84,6 @@ map("n", "<leader>d", vim.diagnostic.open_float)
 -- Terminal: esc to normal mode
 map("t", "<esc>", "<c-\\><c-n>")
 
--- DiffOrig command
-vim.api.nvim_create_user_command("DiffOrig", function()
-  vim.cmd("vert new | set bt=nofile | r # | 0d_ | diffthis | wincmd p | diffthis | wincmd p")
-end, {})
-
 -- ============================================================
 -- Autocommands
 -- ============================================================
