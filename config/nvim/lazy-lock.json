@@ -16,6 +16,6 @@
   "tagbar": { "branch": "master", "commit": "07cb8247487208124978daff8e13624667635457" },
   "vim-cue": { "branch": "master", "commit": "215e6b984e37fad023c66d5fb19e0a14280270a7" },
   "vim-fugitive": { "branch": "master", "commit": "3b753cf8c6a4dcde6edee8827d464ba9b8c4a6f0" },
-  "vim-mumps": { "branch": "main", "commit": "4d7067a6a4152a19a1fc71c5cf01333101161979" },
+  "vim-mumps": { "branch": "main", "commit": "0f8448a6528b40c253b2f08e40acb1b2f727eb03" },
   "vim-tmux-navigator": { "branch": "master", "commit": "fb217852efb294a50a10507fc8d53709696b6e23" }
 }
