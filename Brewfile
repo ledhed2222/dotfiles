@@ -38,8 +38,9 @@ brew "universal-ctags"  # tagbar; macOS ships a BSD ctags it rejects
 
 # language servers, shared by neovim's lsp config and Claude Code's *-lsp
 # plugins in claude/settings.json -- one install serves both. Only the ones
-# not tied to a mise language live here; gopls, elixir-ls, ruby-lsp and
-# basedpyright are in config/mise/config.toml.
+# not tied to a mise language live here; ruby-lsp and basedpyright are in
+# config/mise/config.toml, and the rest (gopls, elixir-ls) go in the repo that
+# needs them, alongside its runtime.
 # clangd ships with the Xcode Command Line Tools on macOS, but has to be
 # installed on Linux.
 brew "llvm" if OS.linux?  # clangd
@@ -49,7 +50,7 @@ brew "llvm" if OS.linux?  # clangd
 # Its CLI lands in ~/.docker/bin, which zshrc adds to PATH.
 cask "docker-desktop" if OS.mac?
 
-# node, python, ruby, java, go and npm CLIs, per config/mise/config.toml
+# node, python, ruby and npm CLIs, per config/mise/config.toml
 brew "mise"
 
 # tmux, plus the layout manager wt/mux drive

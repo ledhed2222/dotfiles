@@ -1,15 +1,17 @@
 # Global tool versions, for anywhere a repo doesn't pin its own (a repo's
 # mise.toml, .ruby-version, .nvmrc or .python-version wins). `mise use -g
 # <tool>@<version>` edits this file; `mise up` moves each to its newest release (or LTS).
+#
+# Only the everyday languages live here, plus their LSPs. Any other language
+# (go, java, elixir) and its LSP (gopls, elixir-ls) goes in the repo that uses it: its mise.toml, or an untracked
+# mise.local.toml (listed in .git/info/exclude) when the repo's own file
+# shouldn't change, e.g. `mise use --path mise.local.toml go:golang.org/x/tools/gopls`.
+# neovim enables each LSP only when its binary is on PATH, so a missing one is
+# silent.
 [tools]
 node = "lts"
 python = "latest"
 ruby = { version = "latest", postinstall = "gem update --system" }
-java = "lts"
-maven = "latest"
-go = "latest"
-erlang = "latest"
-elixir = "latest"
 
 # CLIs from npm, installed per tool rather than into the active node's
 # prefix, so changing the node version above doesn't strand them
@@ -24,13 +26,3 @@ elixir = "latest"
 # python packages, each in its own venv (mise installs them with uv)
 uv = "latest"
 "pipx:basedpyright" = "latest"
-
-# go modules, built with the go above
-"go:golang.org/x/tools/gopls" = "latest"
-
-# runs on the elixir above, so it must come from here rather than brew,
-# whose formula drags in a second elixir and erlang
-elixir-ls = "latest"
-
-[settings.java]
-shorthand_vendor = "temurin"

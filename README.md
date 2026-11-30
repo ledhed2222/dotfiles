@@ -50,8 +50,9 @@ Nothing gets installed by hand. Add it in one place, run `./make.sh`:
 
 | what it is | where it goes |
 |---|---|
-| a language runtime (node, python, ruby, go, elixir…) | `config/mise/config.toml`, via `mise use -g <tool>@<version>` |
-| a tool from a language's registry (`npm:`, `pipx:`, `gem:`, `go:`) or that runs on a mise runtime (elixir-ls) | `config/mise/config.toml` too, even if brew has a formula — so a repo can pin its version and brew doesn't add a second runtime |
+| an everyday language runtime (node, python, ruby) | `config/mise/config.toml`, via `mise use -g <tool>@<version>` |
+| any other language (go, java, elixir…) and its LSP | the repo that uses it: its `mise.toml`, or an untracked `mise.local.toml` added to `.git/info/exclude` |
+| a tool from a global language's registry (`npm:`, `pipx:`, `gem:`) | `config/mise/config.toml` too, even if brew has a formula — so a repo can pin its version and brew doesn't add a second runtime |
 | any other brew formula or cask | `Brewfile` — macOS-only lines get `if OS.mac?` |
 | ships its own updater (claude code) | a step in `make.sh`, never a manifest |
 | installs itself (tpm; nvim plugins, via lazy.nvim) | nowhere — but commit `config/nvim/lazy-lock.json` when it changes |
