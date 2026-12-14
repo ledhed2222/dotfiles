@@ -93,6 +93,10 @@ local autocmd = vim.api.nvim_create_autocmd
 -- Treat .hapi as C++
 vim.filetype.add({ extension = { hapi = "cpp" } })
 
+-- MDX: Neovim has no filetype or parser for it, so highlight it as Markdown
+vim.filetype.add({ extension = { mdx = "mdx" } })
+vim.treesitter.language.register("markdown", "mdx")
+
 -- Plain text / git commits
 autocmd("FileType", {
   pattern = { "text", "gitcommit" },
@@ -105,7 +109,7 @@ autocmd("FileType", {
 
 -- Markdown
 autocmd("FileType", {
-  pattern = "markdown",
+  pattern = { "markdown", "mdx" },
   callback = function()
     vim.opt_local.spell     = true
     vim.opt_local.textwidth = 0
@@ -260,6 +264,42 @@ require("lazy").setup({
       })
       vim.lsp.enable("elixirls")
 
+      -- MDX: only from a repo's own node_modules, never a global install, so
+      -- it attaches just in repos that list @mdx-js/language-server
+      local function local_mdx_server(root)
+        return root .. "/node_modules/.bin/mdx-language-server"
+      end
+      vim.lsp.config("mdx_analyzer", {
+        root_dir = function(bufnr, on_dir)
+          local root = vim.fs.root(bufnr, "package.json")
+          if root and vim.fn.executable(local_mdx_server(root)) == 1 then
+            on_dir(root)
+          end
+        end,
+        cmd = function(dispatchers, config)
+          return vim.lsp.rpc.start(
+            { local_mdx_server(config.root_dir), "--stdio" },
+            dispatchers,
+            { cwd = config.root_dir }
+          )
+        end,
+        -- TypeScript features (hover, go-to-definition) are off unless asked for
+        init_options = { typescript = { enabled = true } },
+        -- It asks to watch "**/*.{mdx}", a glob Neovim rejects with an error
+        capabilities = {
+          workspace = { didChangeWatchedFiles = { dynamicRegistration = false } },
+        },
+        on_attach = function(_, bufnr)
+          local opts = { buffer = bufnr }
+          vim.keymap.set("n", "gd", vim.lsp.buf.definition, opts)
+          vim.keymap.set("n", "gr", vim.lsp.buf.references, opts)
+          vim.keymap.set("n", "<leader>i", vim.lsp.buf.hover, opts)
+          vim.keymap.set("n", "<leader>e", vim.lsp.buf.rename, opts)
+          vim.keymap.set("n", "<leader>m", vim.lsp.buf.implementation, opts)
+        end,
+      })
+      vim.lsp.enable("mdx_analyzer")
+
       -- Format on save, only where a server is attached: a repo without the
       -- language's LSP on PATH would otherwise warn on every write
       vim.api.nvim_create_autocmd("BufWritePre", {
@@ -399,9 +439,9 @@ require("lazy").setup({
   -- Markdown preview
   {
     "MeanderingProgrammer/render-markdown.nvim",
-    ft = "markdown",
+    ft = { "markdown", "mdx" },
     config = function()
-      require("render-markdown").setup({})
+      require("render-markdown").setup({ file_types = { "markdown", "mdx" } })
       vim.keymap.set("n", "<leader>pre", ":RenderMarkdown toggle<cr>")
     end,
   },
