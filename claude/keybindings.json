@@ -104,7 +104,7 @@
       "context": "Transcript",
       "bindings": {
         "ctrl+e": "transcript:toggleShowAll",
-        "escape": null,
+        "escape": "transcript:exit",
         "q": null,
         "i": "transcript:exit",
         "ctrl+u": "scroll:halfPageUp",
