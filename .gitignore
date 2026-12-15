@@ -9,6 +9,7 @@ config/tmux/install_plugins.log
 # are alllowed here
 config/tmuxinator/*
 !config/tmuxinator/default.yml
+!config/tmuxinator/first-start.sh
 
 # only check in specific claude config files
 claude/*
