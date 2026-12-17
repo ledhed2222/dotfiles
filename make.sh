@@ -88,6 +88,7 @@ if [ -L ~/.config ]; then
 	shopt -u nullglob dotglob
 fi
 mkdir -p ~/.config
+newly_linked=()
 for entry in "$dir"/config/*/; do
 	name=$(basename "$entry")
 	# only shared config: an untracked dir here is app state that failed to move
@@ -98,6 +99,7 @@ for entry in "$dir"/config/*/; do
 		mkdir -p "$olddir/config"
 		mv "$target" "$olddir/config/"
 	fi
+	[ "$(readlink "$target")" = "$dir/config/$name" ] || newly_linked+=("$name")
 	echo "Creating symlink to config/$name in ~/.config"
 	ln -sfn "$dir/config/$name" "$target"
 done
@@ -276,6 +278,15 @@ if command -v jq >/dev/null; then
 	fi
 else
 	echo "No jq on PATH -- skipping ~/.claude/settings.json"
+fi
+
+# When ~/.config/karabiner becomes a link while Karabiner is running, it stops
+# noticing changes to its config until its console user server restarts, so
+# restart it the one time the link is new. This comes after the Brewfile, which
+# installs Karabiner; where it isn't running yet, there's nothing to restart.
+if [[ " ${newly_linked[*]} " == *" karabiner "* ]] && command -v launchctl >/dev/null; then
+	echo "Restarting Karabiner so it follows the new ~/.config/karabiner link"
+	launchctl kickstart -k "gui/$(id -u)/org.pqrs.service.agent.Karabiner-Console-User-Server" 2>/dev/null || true
 fi
 
 # what's installed by hand but not in the Brewfile; also runnable as brew-audit

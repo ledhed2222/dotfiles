@@ -17,6 +17,9 @@
 # On Linux, install kitty from the distro or upstream instead.
 cask "kitty" if OS.mac?
 
+# keyboard remapping (Caps Lock as Esc/Ctrl), per config/karabiner
+cask "karabiner-elements" if OS.mac?
+
 # git. macOS ships an older Apple git; the formula keeps it current, and
 # gitconfig's diff/merge tools shell out to nvim, declared below.
 brew "git"
