@@ -1,11 +1,3 @@
-# MacOS-specific stuff
-if [[ $(uname) == "Darwin" ]]; then
-  # Docker Desktop
-  if [[ -d "$HOME/.docker/bin" ]]; then
-    export PATH="$HOME/.docker/bin:$PATH"
-  fi
-fi
-
 # Homebrew, wherever this platform keeps it: /opt/homebrew on Apple silicon,
 # /usr/local on an Intel mac, /home/linuxbrew on Linux. Its shellenv is what
 # exports HOMEBREW_PREFIX, which everything below keys on rather than repeating

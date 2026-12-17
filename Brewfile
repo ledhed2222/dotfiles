@@ -47,8 +47,9 @@ brew "llvm" if OS.linux?  # clangd
 
 # containers. On macOS the engine needs a Linux VM, which only the cask
 # brings; the `docker` formula is just the CLI and has nothing to talk to.
-# Its CLI lands in ~/.docker/bin, which zshrc adds to PATH.
-cask "docker-desktop" if OS.mac?
+# OrbStack ships docker, compose and kubectl in ~/.orbstack/bin, and its
+# installer puts that on PATH from ~/.zprofile.
+cask "orbstack" if OS.mac?
 
 # node, python, ruby and npm CLIs, per config/mise/config.toml
 brew "mise"
