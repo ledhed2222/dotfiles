@@ -145,6 +145,24 @@ with your license and drop them in `~/Library/Fonts`. The config wants the
 cells, `liga` for the programming ligatures that `disable_ligatures cursor`
 assumes exist. Without them installed, kitty warns and falls back to Menlo.
 
+# keyboard
+
+Karabiner-Elements, from the Brewfile, reads `config/karabiner/karabiner.json`
+through the `~/.config/karabiner` link. Linking the directory is what
+Karabiner supports: with `karabiner.json` itself a link, it stops noticing
+changes to the file.
+
+On every keyboard but the Moonlander, which is ignored because its own
+firmware does all of this:
+
+- Caps Lock is Escape when tapped alone and Control when held with another
+  key, so `C-a` (the tmux prefix) and every other Ctrl chord sit on the home
+  row. Escape fires on release, not press.
+- Escape is Caps Lock.
+
+Karabiner's GUI rewrites the whole file when you change a setting there, so
+review `git diff` after using it.
+
 # neovim
 
 Plugins need no setup, the same way tpm doesn't: `init.lua` clones

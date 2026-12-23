@@ -4,6 +4,7 @@
 # so these are what their own tools still write inside a tracked dir
 config/tmux/plugins/
 config/tmux/install_plugins.log
+config/karabiner/automatic_backups/
 
 # custom tmuxinator layouts per machine that are not checked in unless they
 # are alllowed here
