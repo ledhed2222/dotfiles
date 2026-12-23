@@ -68,10 +68,12 @@ alias mux="tmuxinator"
 # stripped rather than passed on. Any other args (-p, --resume, a prompt) pass
 # straight through.
 function claude {
+  local -a name
+  [[ -n $TMUX ]] && name=(-n "$(tmux display-message -p '#S')")
   if (( ${@[(I)--new]} )); then
-    command claude "${@:#--new}"
+    command claude $name "${@:#--new}"
   elif (( $# == 0 )); then
-    command claude --continue || command claude
+    command claude --continue $name || command claude $name
   else
     command claude "$@"
   fi

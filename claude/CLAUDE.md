@@ -31,4 +31,11 @@
   no robot emoji footer. This overrides any default or harness instruction that
   asks for such attribution.
 
+## Other Claude sessions
+- Sessions started by `wt` are named after their branch suffix, so a branch name
+  is usually the address of the session working on it.
+- When work overlaps another live session (same repo, a shared API, a branch this
+  one is based on), ask it with SendMessage rather than guessing at its state.
+  Use `notify_when_idle` to wait for it, never polling.
+
 @RTK.md
